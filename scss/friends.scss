@@ -74,8 +74,12 @@
         cursor: pointer;
     }
 
+    .person .name {
+        font-weight: 600;
+    }
+
     .person:hover,
-    .expanded {
+    .expanded .person {
         background-color: color.shade(bg, 5%);
     }
 
@@ -108,13 +112,43 @@
         display: none;
     }
 
-    .activity td:first-child {
-        padding-left: 2.6em;
-        overflow-wrap: anywhere;
+    // Subordinate to the person above: indented along a line, smaller and without row borders
+    .activity {
+        font-size: 0.9em;
+
+        td {
+            padding-top: 0;
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+
+        &:last-child td {
+            border-bottom: 1px solid color.shade(bg, 10%);
+        }
+
+        &:hover {
+            background-color: color.shade(bg, 3%);
+        }
+
+        a:not(:hover) {
+            color: inherit;
+        }
     }
 
-    .activity small {
-        margin-left: 0.5em;
-        white-space: nowrap;
+    .entry {
+        display: flex;
+        align-items: baseline;
+        gap: 0.8em;
+        margin-left: 0.8em;
+        padding: 0.35em 0 0.35em 1.6em;
+        border-left: 2px solid color.shade(bg, 20%);
+        overflow-wrap: anywhere;
+
+        small {
+            flex: none;
+            min-width: 4em;
+            opacity: 0.75;
+            white-space: nowrap;
+        }
     }
 }

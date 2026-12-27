@@ -52,7 +52,7 @@
                             <td>
                                 <button type="button" class="expander" aria-expanded="{{isExpanded}}"
                                         aria-label="{{{show_activities}}}" title="{{{show_activities}}}"></button>
-                                <a href="/athletes/{{x.id}}">{{x.name}}</a>
+                                <a class="name" href="/athletes/{{x.id}}">{{x.name}}</a>
                             </td>
                             <td class="number">{{humanNumber(x.rides)}}</td>
                             <td class="number">{{humanNumber(x.runs)}}</td>
@@ -61,10 +61,10 @@
                         <% for (const activity of x.activities) { %>
                             <tr class="activity">
                                 <td>
-                                    <a href="/activities/{{activity.id}}">{{activity.name || activity.id}}</a>
-                                    <% if (activity.date) { %>
-                                        <small>{{humanDay(activity.date)}}</small>
-                                    <% } %>
+                                    <div class="entry">
+                                        <small>{{activity.date ? humanDay(activity.date) : ''}}</small>
+                                        <a href="/activities/{{activity.id}}">{{activity.name || activity.id}}</a>
+                                    </div>
                                 </td>
                                 <td class="number">{{activity.group === 'rides' ? '•' : ''}}</td>
                                 <td class="number">{{activity.group === 'runs' ? '•' : ''}}</td>
