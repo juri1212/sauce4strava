@@ -55,6 +55,7 @@
 
     table {
         width: 100%;
+        table-layout: fixed;  // Else the columns move when activities are shown
         border-collapse: collapse;
     }
 
@@ -62,11 +63,27 @@
     td {
         padding: 0.4em 0.6em;
         text-align: left;
+        overflow-wrap: break-word;
         border-bottom: 1px solid color.shade(bg, 10%);
 
         &.number {
+            box-sizing: border-box;
+            width: 5.8em;  // Fits the longest word of the translated headers
+            padding-left: 0.2em;
             text-align: right;
             font-variant-numeric: tabular-nums;
+        }
+    }
+
+    @media (max-width: 600px) {
+        th {
+            font-size: 0.8em;
+        }
+
+        th.number {
+            width: 20%;
+            padding-left: 0;
+            padding-right: 0.75em;  // Same as the cells below, which have larger text
         }
     }
 

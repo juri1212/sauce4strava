@@ -71,6 +71,20 @@ test('shows the activities of a person without requests', async () => {
     assert.equal(mock.requests.length, 0);
 });
 
+test('columns stay in place when activities are shown', async () => {
+    const widths = () => page.$$eval('.results th', ths => ths.map(x => x.getBoundingClientRect().width));
+    const expander = page.locator('tr.person:has-text("Cleo") .expander');
+    const {width, height} = page.viewportSize();
+    for (const size of [{width, height}, {width: 390, height: 844}]) {
+        await page.setViewportSize(size);
+        const before = await widths();
+        await expander.click();
+        assert.deepEqual(await widths(), before);
+        await expander.click();
+    }
+    await page.setViewportSize({width, height});
+});
+
 test('settings are kept and need no requests', async () => {
     mock.requests.length = 0;
     await page.uncheck('input[name="following-only"]');
