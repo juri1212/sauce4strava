@@ -14,7 +14,7 @@ before(async () => {
 after(() => sauce?.close());
 
 function rows() {
-    return page.$$eval('.results tbody tr', trs =>
+    return page.$$eval('.results tr.person', trs =>
         trs.map(tr => Array.from(tr.cells).map(x => x.innerText.trim()).join('|')));
 }
 
@@ -49,6 +49,26 @@ test('counts the rides and runs of the year with pauses', async () => {
     const {requests} = mock;
     assert.equal(requests.length, 2 + 7);  // Stops at the page with the first activity of 2025
     assert.ok(requests.slice(1).every((x, i) => x.ts - requests[i].ts >= 150));
+});
+
+test('shows the activities of a person without requests', async () => {
+    mock.requests.length = 0;
+    const activities = page.locator('.results tr.activity:visible');
+    assert.equal(await activities.count(), 0);
+    await page.click('tr.person:has-text("Ada Example") .expander');
+    assert.deepEqual(await activities.locator('a').allInnerTexts(),
+                     ['Coffee ride', 'Sunday long run', 'Gravel loop', 'New Year run']);
+    assert.equal(await activities.locator('a').first().getAttribute('href'), '/activities/9012');
+    assert.match(await activities.last().innerText(), /\b1\b/);
+    // Stays open when the page is rendered again
+    await page.uncheck('input[name="following-only"]');
+    await page.waitForSelector('.results tr:has-text("Stranger")');
+    assert.equal(await activities.count(), 4);
+    await page.check('input[name="following-only"]');
+    await page.waitForSelector('.results tr:has-text("Stranger")', {state: 'detached'});
+    await page.click('tr.person:has-text("Ada Example") .expander');
+    assert.equal(await activities.count(), 0);
+    assert.equal(mock.requests.length, 0);
 });
 
 test('settings are kept and need no requests', async () => {

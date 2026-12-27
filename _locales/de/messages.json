@@ -115,6 +115,9 @@
     "friends_total": {
         "message": "Gesamt"
     },
+    "friends_show_activities": {
+        "message": "Aktivitäten anzeigen"
+    },
     "friends_nobody": {
         "message": "Bei deinen Aktivitäten wurde niemand sonst gefunden."
     },

@@ -2810,7 +2810,7 @@ sauce.ns('friends', function() {
 
 
     /*
-     * Count how often each person was on a set of activities.
+     * Find how often and on which of a set of activities each person was.
      *
      * activities: [{id, group, athletes: [{id, name, following}]}]
      */
@@ -2821,7 +2821,7 @@ sauce.ns('friends', function() {
         }));
         const people = new Map();
         let withFriends = 0;
-        for (const {group, athletes} of groups) {
+        for (const [i, {group, athletes}] of groups.entries()) {
             // Strava can list the same person more than once on an activity.
             const present = new Map(athletes.map(x => [x.id, x.name]));
             if (present.size) {
@@ -2829,11 +2829,12 @@ sauce.ns('friends', function() {
             }
             for (const [id, name] of present) {
                 if (!people.has(id)) {
-                    people.set(id, {id, name, rides: 0, runs: 0, total: 0});
+                    people.set(id, {id, name, rides: 0, runs: 0, total: 0, activities: []});
                 }
                 const person = people.get(id);
                 person[group]++;
                 person.total++;
+                person.activities.push(activities[i]);
             }
         }
         return {

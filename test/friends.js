@@ -33,6 +33,15 @@
             assertEqualArray(rows(r), ['2,Bob,1,1,2', '4,Aaron,1,0,1', '1,Ann,1,0,1']);
             assertEqual(r.withFriends, 3);
         },
+        function test_friends_activities_of_each_person() {
+            const r = sauce.friends.countFriends([
+                {id: 10, group: 'rides', athletes: [ann, {...ann}, stranger]},
+                {id: 11, group: 'runs', athletes: [bob]},
+                {id: 12, group: 'runs', athletes: [ann]},
+            ]);
+            assertEqualArray(r.people.map(x => `${x.name}:${x.activities.map(a => a.id)}`),
+                             ['Ann:10,12', 'Bob:11']);
+        },
         function test_friends_duplicate_listing_counts_once() {
             const r = sauce.friends.countFriends([{id: 10, group: 'rides', athletes: [ann, {...ann}]}]);
             assertEqualArray(rows(r), ['1,Ann,1,0,1']);

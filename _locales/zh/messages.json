@@ -133,6 +133,9 @@
     "friends_total": {
         "message": "总计"
     },
+    "friends_show_activities": {
+        "message": "显示活动"
+    },
     "friends_nobody": {
         "message": "在您的活动中没有找到其他人。"
     },
