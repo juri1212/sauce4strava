@@ -78,7 +78,7 @@
         "message": "Activités avec des amis"
     },
     "friends_intro": {
-        "message": "Découvrez combien de fois vous avez roulé et couru avec chaque personne."
+        "message": "Découvrez combien d'activités vous avez faites avec chaque personne."
     },
     "friends_year": {
         "message": "Année"
@@ -93,10 +93,10 @@
         "message": "Tout recompter"
     },
     "friends_rescan_info": {
-        "message": "Vérifie à nouveau toutes les sorties et courses de l'année. Trouve les personnes ayant publié avec plus de 3 jours de retard, mais peut prendre quelques minutes."
+        "message": "Vérifie à nouveau toutes les activités de l'année. Trouve les personnes ayant publié avec plus de 3 jours de retard, mais peut prendre quelques minutes."
     },
     "friends_not_scanned": {
-        "message": "Cette année n'a pas encore été comptée. Chaque sortie et course est vérifiée une par une sur Strava, cela peut prendre quelques minutes."
+        "message": "Cette année n'a pas encore été comptée. Chaque activité est vérifiée une par une sur Strava, cela peut prendre quelques minutes."
     },
     "friends_listing": {
         "message": "Lecture de votre liste d'activités"
@@ -108,7 +108,7 @@
         "message": "Dernier comptage"
     },
     "friends_summary": {
-        "message": "D'autres personnes étaient présentes sur $1 de vos $2 sorties et courses."
+        "message": "D'autres personnes étaient présentes sur $1 de vos $2 activités."
     },
     "friends_following_only": {
         "message": "Seulement les personnes que je suis"
@@ -118,6 +118,18 @@
     },
     "friends_runs": {
         "message": "Courses"
+    },
+    "friends_walks": {
+        "message": "Marches et randonnées"
+    },
+    "friends_swims": {
+        "message": "Natation"
+    },
+    "friends_winter": {
+        "message": "Sports d'hiver"
+    },
+    "friends_other": {
+        "message": "Autres"
     },
     "friends_total": {
         "message": "Total"

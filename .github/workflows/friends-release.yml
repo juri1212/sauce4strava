@@ -1,0 +1,62 @@
+# Builds and tests the friends fork. Pushing a tag friends-v<version> also publishes it, see AGENTS.md.
+name: Friends release
+
+on:
+  pull_request:
+  push:
+    tags: ['friends-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check that the tag matches the manifest
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(tools/bin/version manifest_chromium_friends.json)
+          if [ "$GITHUB_REF_NAME" != "friends-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in manifest_chromium_friends.json"
+            exit 1
+          fi
+      - run: make
+      - run: npx playwright-core install --with-deps --no-shell chromium
+      - run: make test
+      - name: Package
+        run: |
+          make friends-package
+          mv builds/sauce-chromium_friends-*.zip \
+            "builds/sauce-friends-$(tools/bin/version manifest_chromium_friends.json).zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: friends-package
+          path: builds/sauce-friends-*.zip
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: friends-package
+          path: builds
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" builds/*.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Friends fork ${GITHUB_REF_NAME#friends-v}" \
+            --notes-file .github/friends-release-notes.md --generate-notes

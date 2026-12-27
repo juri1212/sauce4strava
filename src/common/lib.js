@@ -2798,30 +2798,39 @@ sauce.ns('friends', function() {
     'use strict';
 
     // Not the same as model.getActivityBaseType, which treats walks as runs and e-bike rides as workouts.
+    // Every other sport type, including ones Strava adds later, is in the group 'other'.
     const sportGroups = {
-        rides: ['Ride', 'GravelRide', 'MountainBikeRide', 'EBikeRide', 'EMountainBikeRide', 'VirtualRide'],
+        rides: ['Ride', 'GravelRide', 'MountainBikeRide', 'EBikeRide', 'EMountainBikeRide', 'VirtualRide',
+            'Handcycle', 'Velomobile'],
         runs: ['Run', 'TrailRun', 'VirtualRun'],
+        walks: ['Walk', 'Hike'],
+        swims: ['Swim'],
+        winter: ['AlpineSki', 'BackcountrySki', 'NordicSki', 'Snowboard', 'Snowshoe', 'IceSkate'],
     };
+    const groupOrder = [...Object.keys(sportGroups), 'other'];
 
 
     function getSportGroup(sportType) {
-        return Object.keys(sportGroups).find(x => sportGroups[x].includes(sportType));
+        return Object.keys(sportGroups).find(x => sportGroups[x].includes(sportType)) || 'other';
     }
 
 
     /*
      * Find how often and on which of a set of activities each person was.
      *
-     * activities: [{id, group, athletes: [{id, name, following}]}]
+     * activities: [{id, sportType, athletes: [{id, name, following}]}]
+     *
+     * The returned groups are only those that at least one of the people has activities in.
      */
     function countFriends(activities, {followingOnly=true, selfId}={}) {
-        const groups = activities.map(x => ({
+        const filtered = activities.map(x => ({
             ...x,
+            group: getSportGroup(x.sportType),
             athletes: x.athletes.filter(a => a.id !== selfId && (a.following || !followingOnly))
         }));
         const people = new Map();
         let withFriends = 0;
-        for (const [i, {group, athletes}] of groups.entries()) {
+        for (const {athletes, ...activity} of filtered) {
             // Strava can list the same person more than once on an activity.
             const present = new Map(athletes.map(x => [x.id, x.name]));
             if (present.size) {
@@ -2829,16 +2838,17 @@ sauce.ns('friends', function() {
             }
             for (const [id, name] of present) {
                 if (!people.has(id)) {
-                    people.set(id, {id, name, rides: 0, runs: 0, total: 0, activities: []});
+                    people.set(id, {id, name, counts: {}, total: 0, activities: []});
                 }
                 const person = people.get(id);
-                person[group]++;
+                person.counts[activity.group] = (person.counts[activity.group] || 0) + 1;
                 person.total++;
-                person.activities.push(activities[i]);
+                person.activities.push(activity);
             }
         }
         return {
             withFriends,
+            groups: groupOrder.filter(x => filtered.some(a => a.group === x && a.athletes.length)),
             people: Array.from(people.values())
                 .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
         };

@@ -58,7 +58,7 @@ sauce.ns('friendsPage', async ns => {
 
         async renderAttrs() {
             const activities = this.scan ? this.scan.activities : [];
-            const {people, withFriends} = sauce.friends.countFriends(activities, {
+            const {people, groups, withFriends} = sauce.friends.countFriends(activities, {
                 followingOnly: this.followingOnly,
                 selfId: athleteId,
             });
@@ -70,6 +70,8 @@ sauce.ns('friendsPage', async ns => {
                 scan: this.scan,
                 error: this.error,
                 people,
+                groups,
+                groupNames: await L.getMessagesObject(groups, 'friends'),
                 expanded: this.expanded,
                 summary: await L.getMessage('friends_summary',
                                             [H.number(withFriends), H.number(activities.length)]),

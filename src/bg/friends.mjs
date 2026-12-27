@@ -10,7 +10,8 @@ const scanCache = new sauce.cache.TTLCache('friends-scan', Infinity);  // Expens
 
 
 function scanKey(athleteId, year) {
-    return `${athleteId}-${year}`;
+    // Scans without the v2 only have rides and runs, so they can't be used anymore.
+    return `v2-${athleteId}-${year}`;
 }
 
 
@@ -21,7 +22,7 @@ sauce.proxy.export(getScan, {namespace});
 
 
 /*
- * Finds who was on each ride and run of a year.  The raw findings are saved, not the counts, so
+ * Finds who was on each activity of a year.  The raw findings are saved, not the counts, so
  * that changing the count settings does not require more Strava requests.
  */
 class FriendsScanner extends sauce.proxy.Eventing {
@@ -118,9 +119,8 @@ class FriendsScanner extends sauce.proxy.Eventing {
                 if (activityYear < year) {
                     reachedOlderYear = true;
                 }
-                const group = sauce.friends.getSportGroup(x.sport_type);
-                if (activityYear === year && group) {
-                    activities.set(x.id, {id: x.id, name: x.name, date, group});
+                if (activityYear === year) {
+                    activities.set(x.id, {id: x.id, name: x.name, date, sportType: x.sport_type});
                 }
             }
             // Activities are listed newest first

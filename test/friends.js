@@ -7,7 +7,7 @@
     const self = {id: 99, name: 'Me', following: false};
 
     function rows({people}) {
-        return people.map(x => [x.id, x.name, x.rides, x.runs, x.total].join());
+        return people.map(x => [x.id, x.name, x.counts.rides || 0, x.counts.runs || 0, x.total].join());
     }
 
     addTests([
@@ -19,44 +19,65 @@
             for (const x of ['Run', 'TrailRun', 'VirtualRun']) {
                 assertEqual(sauce.friends.getSportGroup(x), 'runs');
             }
-            for (const x of ['Walk', 'Hike', 'Swim', 'Workout', undefined]) {
-                assertEqual(sauce.friends.getSportGroup(x), undefined);
+            for (const x of ['Walk', 'Hike']) {
+                assertEqual(sauce.friends.getSportGroup(x), 'walks');
             }
+            assertEqual(sauce.friends.getSportGroup('Swim'), 'swims');
+            for (const x of ['AlpineSki', 'NordicSki', 'Snowboard']) {
+                assertEqual(sauce.friends.getSportGroup(x), 'winter');
+            }
+            for (const x of ['Workout', 'Tennis', 'SportOfTheFuture', undefined]) {
+                assertEqual(sauce.friends.getSportGroup(x), 'other');
+            }
+        },
+        function test_friends_groups_with_people_only() {
+            const r = sauce.friends.countFriends([
+                {id: 10, sportType: 'Tennis', athletes: [ann]},
+                {id: 11, sportType: 'Hike', athletes: [ann]},
+                {id: 12, sportType: 'Walk', athletes: [ann]},
+                {id: 13, sportType: 'Ride', athletes: [stranger]},
+                {id: 14, sportType: 'Swim', athletes: []},
+            ]);
+            assertEqualArray(r.groups, ['walks', 'other']);
+            assertEqual(r.people[0].counts.walks, 2);
+            assertEqual(r.people[0].counts.other, 1);
+            assertEqual(r.people[0].total, 3);
+            assertEqualArray(r.people[0].activities.map(x => x.group), ['other', 'walks', 'walks']);
         },
         function test_friends_count_and_sort() {
             const r = sauce.friends.countFriends([
-                {id: 10, group: 'rides', athletes: [bob, ann]},
-                {id: 11, group: 'runs', athletes: [bob]},
-                {id: 12, group: 'runs', athletes: []},
-                {id: 13, group: 'rides', athletes: [{id: 4, name: 'Aaron', following: true}]},
+                {id: 10, sportType: 'Ride', athletes: [bob, ann]},
+                {id: 11, sportType: 'Run', athletes: [bob]},
+                {id: 12, sportType: 'Run', athletes: []},
+                {id: 13, sportType: 'Ride', athletes: [{id: 4, name: 'Aaron', following: true}]},
             ]);
             assertEqualArray(rows(r), ['2,Bob,1,1,2', '4,Aaron,1,0,1', '1,Ann,1,0,1']);
             assertEqual(r.withFriends, 3);
         },
         function test_friends_activities_of_each_person() {
             const r = sauce.friends.countFriends([
-                {id: 10, group: 'rides', athletes: [ann, {...ann}, stranger]},
-                {id: 11, group: 'runs', athletes: [bob]},
-                {id: 12, group: 'runs', athletes: [ann]},
+                {id: 10, sportType: 'Ride', athletes: [ann, {...ann}, stranger]},
+                {id: 11, sportType: 'Run', athletes: [bob]},
+                {id: 12, sportType: 'Run', athletes: [ann]},
             ]);
             assertEqualArray(r.people.map(x => `${x.name}:${x.activities.map(a => a.id)}`),
                              ['Ann:10,12', 'Bob:11']);
         },
         function test_friends_duplicate_listing_counts_once() {
-            const r = sauce.friends.countFriends([{id: 10, group: 'rides', athletes: [ann, {...ann}]}]);
+            const r = sauce.friends.countFriends([{id: 10, sportType: 'Ride', athletes: [ann, {...ann}]}]);
             assertEqualArray(rows(r), ['1,Ann,1,0,1']);
         },
         function test_friends_same_name_stays_separate() {
             const r = sauce.friends.countFriends([
-                {id: 10, group: 'rides', athletes: [ann, {...ann, id: 5}]},
+                {id: 10, sportType: 'Ride', athletes: [ann, {...ann, id: 5}]},
             ]);
             assertEqual(r.people.length, 2);
         },
         function test_friends_following_only() {
             const activities = [
-                {id: 10, group: 'rides', athletes: [stranger, self]},
-                {id: 11, group: 'rides', athletes: [ann, stranger]},
-                {id: 12, group: 'rides', athletes: [self]},
+                {id: 10, sportType: 'Ride', athletes: [stranger, self]},
+                {id: 11, sportType: 'Ride', athletes: [ann, stranger]},
+                {id: 12, sportType: 'Ride', athletes: [self]},
             ];
             const following = sauce.friends.countFriends(activities, {selfId: 99});
             assertEqualArray(rows(following), ['1,Ann,1,0,1']);

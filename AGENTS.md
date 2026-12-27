@@ -17,6 +17,16 @@ Don't push, open PRs or send anything to `upstream` unless asked.
 - "No Chromium found": run `npx playwright-core install chromium`. Regular Chrome can't load the extension from
   the command line. `CHROMIUM=<path>` picks a specific one.
 
+## Releasing the friends fork
+
+1. Raise the version in `manifest_chromium_friends.json`: upstream's plus a fourth number (`8.11.0.2`). Update the
+   first three after merging upstream.
+2. Merge that to `master`, then tag the commit: `git tag friends-v<version> && git push origin friends-v<version>`.
+
+`.github/workflows/friends-release.yml` then tests, builds and publishes the Chrome zip. It stops if the tag and the
+manifest differ. The install steps in each release come from `.github/friends-release-notes.md`.
+`make friends-package` builds the same zip locally, in `builds/`.
+
 ## Seeing a change
 
 No Strava account is needed. `test/e2e/` runs the unpacked extension against a local mock of www.strava.com.
