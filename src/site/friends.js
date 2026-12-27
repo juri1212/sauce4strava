@@ -25,6 +25,7 @@ sauce.ns('friendsPage', async ns => {
                 'change input[name="year"]': 'onYearChange',
                 'change input[name="following-only"]': 'onFollowingOnlyChange',
                 'click .btn.scan': 'onScanClick',
+                'click .btn.rescan': 'onRescanClick',
                 'click .btn.cancel': 'onCancelClick',
                 'click tr.person': 'onPersonClick',
             };
@@ -82,7 +83,7 @@ sauce.ns('friendsPage', async ns => {
         }
 
         /* The scan never settles if the browser kills the background worker, so watch its heartbeat */
-        async runScan() {
+        async runScan(options) {
             this.silentChecks = 0;
             let interval;
             const lost = new Promise((_, reject) => {
@@ -93,7 +94,7 @@ sauce.ns('friendsPage', async ns => {
                 }, 5000);
             });
             try {
-                return await Promise.race([this.scanner.scan(this.year), lost]);
+                return await Promise.race([this.scanner.scan(this.year, options), lost]);
             } finally {
                 clearInterval(interval);
             }
@@ -144,6 +145,14 @@ sauce.ns('friendsPage', async ns => {
         }
 
         async onScanClick() {
+            await this.updateScan();
+        }
+
+        async onRescanClick() {
+            await this.updateScan({full: true});
+        }
+
+        async updateScan(options) {
             if (this.scanning) {
                 return;
             }
@@ -151,7 +160,7 @@ sauce.ns('friendsPage', async ns => {
             this.error = null;
             await this.render();
             try {
-                this.scan = (await this.runScan()) || this.scan;
+                this.scan = (await this.runScan(options)) || this.scan;
             } catch(e) {
                 console.error('Friends scan error:', e);
                 this.error = e.message;

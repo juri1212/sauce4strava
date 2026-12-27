@@ -88,8 +88,14 @@
     "friends_scan": {
         "message": "Contar actividades"
     },
+    "friends_update": {
+        "message": "Actualizar"
+    },
     "friends_rescan": {
-        "message": "Volver a contar"
+        "message": "Volver a contar todo"
+    },
+    "friends_rescan_info": {
+        "message": "Vuelve a consultar todas las actividades del año. Encuentra a quienes subieron su actividad con más de 3 días de retraso, pero puede tardar unos minutos."
     },
     "friends_not_scanned": {
         "message": "Este año aún no se ha contado. Cada actividad se consulta en Strava una por una, así que puede tardar unos minutos."

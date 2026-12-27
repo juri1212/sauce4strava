@@ -6,7 +6,7 @@ import * as net from './net.mjs';
 const namespace = 'friends';
 const requestPause = 200; // be gentle with Strava's servers
 const heartbeatInterval = 10000;
-const scanCache = new sauce.cache.TTLCache('friends-scan', 90 * 86400 * 1000);
+const scanCache = new sauce.cache.TTLCache('friends-scan', Infinity);  // Expensive to redo
 
 
 function scanKey(athleteId, year) {
@@ -41,18 +41,25 @@ class FriendsScanner extends sauce.proxy.Eventing {
         this._cancelEvent.set();
     }
 
-    /* Resolves to undefined if cancelled */
-    async scan(year) {
+    /*
+     * Only looks up activities that are new or recent since the last scan, unless full is set.
+     * Resolves to undefined if cancelled.
+     */
+    async scan(year, {full=false}={}) {
         this._cancelEvent.clear();
         this._progress = {};
         // Throttle backoffs are long enough for the browser to suspend an otherwise idle worker.
         const heartbeat = setInterval(() => this._emitProgress(), heartbeatInterval);
         try {
             const activities = await this._getActivities(year);
-            for (const [i, x] of activities.entries()) {
-                this._emitProgress({done: i, total: activities.length});
+            const lastScan = full ? undefined : await getScan(this.athleteId, year);
+            const pending = sauce.friends.reuseScan(activities, lastScan);
+            for (const [i, x] of pending.entries()) {
+                this._emitProgress({done: i, total: pending.length});
                 x.athletes = await this._getGroupAthletes(x.id);
+                x.checked = Date.now();
             }
+            sauce.friends.syncAthletes(activities);
             const scan = {ts: Date.now(), activities};
             await scanCache.set(scanKey(this.athleteId, year), scan);
             return scan;
