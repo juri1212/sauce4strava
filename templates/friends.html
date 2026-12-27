@@ -36,12 +36,13 @@
     <section class="results">
         <p class="summary">{{summary}}</p>
         <% if (people.length) { %>
-            <table>
+            <table style="--number-columns: {{groups.length + 1}}">
                 <thead>
                     <tr>
                         <th>{{{/name}}}</th>
-                        <th class="number">{{{rides}}}</th>
-                        <th class="number">{{{runs}}}</th>
+                        <% for (const group of groups) { %>
+                            <th class="number">{{groupNames[group]}}</th>
+                        <% } %>
                         <th class="number">{{{total}}}</th>
                     </tr>
                 </thead>
@@ -52,22 +53,24 @@
                             <td>
                                 <button type="button" class="expander" aria-expanded="{{isExpanded}}"
                                         aria-label="{{{show_activities}}}" title="{{{show_activities}}}"></button>
-                                <a href="/athletes/{{x.id}}">{{x.name}}</a>
+                                <a class="name" href="/athletes/{{x.id}}">{{x.name}}</a>
                             </td>
-                            <td class="number">{{humanNumber(x.rides)}}</td>
-                            <td class="number">{{humanNumber(x.runs)}}</td>
+                            <% for (const group of groups) { %>
+                                <td class="number">{{humanNumber(x.counts[group] || 0)}}</td>
+                            <% } %>
                             <td class="number"><b>{{humanNumber(x.total)}}</b></td>
                         </tr>
                         <% for (const activity of x.activities) { %>
                             <tr class="activity">
                                 <td>
-                                    <a href="/activities/{{activity.id}}">{{activity.name || activity.id}}</a>
-                                    <% if (activity.date) { %>
-                                        <small>{{humanDay(activity.date)}}</small>
-                                    <% } %>
+                                    <div class="entry">
+                                        <small>{{activity.date ? humanDay(activity.date) : ''}}</small>
+                                        <a href="/activities/{{activity.id}}">{{activity.name || activity.id}}</a>
+                                    </div>
                                 </td>
-                                <td class="number">{{activity.group === 'rides' ? '•' : ''}}</td>
-                                <td class="number">{{activity.group === 'runs' ? '•' : ''}}</td>
+                                <% for (const group of groups) { %>
+                                    <td class="number">{{activity.group === group ? '•' : ''}}</td>
+                                <% } %>
                                 <td></td>
                             </tr>
                         <% } %>

@@ -77,7 +77,7 @@
         "message": "Aktivitäten mit Freunden"
     },
     "friends_intro": {
-        "message": "Sieh, wie oft du mit wem gefahren und gelaufen bist."
+        "message": "Sieh, wie oft du mit wem aktiv warst."
     },
     "friends_year": {
         "message": "Jahr"
@@ -89,7 +89,7 @@
         "message": "Neu zählen"
     },
     "friends_not_scanned": {
-        "message": "Dieses Jahr wurde noch nicht gezählt. Jede Fahrt und jeder Lauf wird einzeln bei Strava abgefragt, das kann ein paar Minuten dauern."
+        "message": "Dieses Jahr wurde noch nicht gezählt. Jede Aktivität wird einzeln bei Strava abgefragt, das kann ein paar Minuten dauern."
     },
     "friends_listing": {
         "message": "Aktivitätenliste wird gelesen"
@@ -101,7 +101,7 @@
         "message": "Zuletzt gezählt"
     },
     "friends_summary": {
-        "message": "Bei $1 deiner $2 Fahrten und Läufe waren andere dabei."
+        "message": "Bei $1 deiner $2 Aktivitäten waren andere dabei."
     },
     "friends_following_only": {
         "message": "Nur Personen, denen ich folge"
@@ -111,6 +111,18 @@
     },
     "friends_runs": {
         "message": "Läufe"
+    },
+    "friends_walks": {
+        "message": "Spaziergänge & Wanderungen"
+    },
+    "friends_swims": {
+        "message": "Schwimmen"
+    },
+    "friends_winter": {
+        "message": "Wintersport"
+    },
+    "friends_other": {
+        "message": "Andere"
     },
     "friends_total": {
         "message": "Gesamt"
