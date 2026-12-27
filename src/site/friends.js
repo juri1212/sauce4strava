@@ -26,6 +26,7 @@ sauce.ns('friendsPage', async ns => {
                 'change input[name="following-only"]': 'onFollowingOnlyChange',
                 'click .btn.scan': 'onScanClick',
                 'click .btn.cancel': 'onCancelClick',
+                'click tr.person': 'onPersonClick',
             };
         }
 
@@ -34,6 +35,7 @@ sauce.ns('friendsPage', async ns => {
             this.maxYear = new Date().getFullYear();
             this.scanner = new sauce.friends.FriendsScanner(athleteId);
             this.scanner.addEventListener('progress', ev => this.showProgress(ev.data));
+            this.expanded = new Set();
             this.followingOnly = (await sauce.storage.getPref('friends.followingOnly')) ?? true;
             const year = Number(new URLSearchParams(location.search).get('year'));
             await this.loadYear(this.isValidYear(year) ? year : this.maxYear);
@@ -67,10 +69,13 @@ sauce.ns('friendsPage', async ns => {
                 scan: this.scan,
                 error: this.error,
                 people,
+                expanded: this.expanded,
                 summary: await L.getMessage('friends_summary',
                                             [H.number(withFriends), H.number(activities.length)]),
                 humanNumber: H.number,
                 humanDate: x => H.datetime(x),
+                // Local start times are stored as if they were UTC
+                humanDay: x => H.date(x, {style: 'monthDay', timeZone: 'UTC'}),
             };
         }
 
@@ -123,6 +128,17 @@ sauce.ns('friendsPage', async ns => {
             this.followingOnly = ev.currentTarget.checked;
             await sauce.storage.setPref('friends.followingOnly', this.followingOnly);
             await this.render();
+        }
+
+        onPersonClick(ev) {
+            if (ev.target.closest('a')) {
+                return;
+            }
+            const group = ev.currentTarget.closest('tbody');
+            const expanded = group.classList.toggle('expanded');
+            group.querySelector('.expander').setAttribute('aria-expanded', expanded);
+            // Remembered by person so it survives the next render
+            this.expanded[expanded ? 'add' : 'delete'](Number(group.dataset.id));
         }
 
         async onScanClick() {

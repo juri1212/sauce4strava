@@ -40,6 +40,7 @@
     "friends_rides": {"message": "Rides"},
     "friends_runs": {"message": "Runs"},
     "friends_total": {"message": "Total"},
+    "friends_show_activities": {"message": "Show activities"},
     "friends_nobody": {"message": "Nobody else was found on your activities."},
     "friends_error": {"message": "Could not read your activities from Strava"},
 

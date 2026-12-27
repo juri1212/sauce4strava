@@ -45,16 +45,34 @@
                         <th class="number">{{{total}}}</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <% for (const x of people) { %>
-                        <tr>
-                            <td><a href="/athletes/{{x.id}}">{{x.name}}</a></td>
+                <% for (const x of people) { %>
+                    <% const isExpanded = expanded.has(x.id); %>
+                    <tbody class="{{isExpanded ? 'expanded' : ''}}" data-id="{{x.id}}">
+                        <tr class="person">
+                            <td>
+                                <button type="button" class="expander" aria-expanded="{{isExpanded}}"
+                                        aria-label="{{{show_activities}}}" title="{{{show_activities}}}"></button>
+                                <a href="/athletes/{{x.id}}">{{x.name}}</a>
+                            </td>
                             <td class="number">{{humanNumber(x.rides)}}</td>
                             <td class="number">{{humanNumber(x.runs)}}</td>
                             <td class="number"><b>{{humanNumber(x.total)}}</b></td>
                         </tr>
-                    <% } %>
-                </tbody>
+                        <% for (const activity of x.activities) { %>
+                            <tr class="activity">
+                                <td>
+                                    <a href="/activities/{{activity.id}}">{{activity.name || activity.id}}</a>
+                                    <% if (activity.date) { %>
+                                        <small>{{humanDay(activity.date)}}</small>
+                                    <% } %>
+                                </td>
+                                <td class="number">{{activity.group === 'rides' ? '•' : ''}}</td>
+                                <td class="number">{{activity.group === 'runs' ? '•' : ''}}</td>
+                                <td></td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                <% } %>
             </table>
         <% } else { %>
             <p>{{{nobody}}}</p>

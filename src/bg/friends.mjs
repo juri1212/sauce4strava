@@ -103,7 +103,8 @@ class FriendsScanner extends sauce.proxy.Eventing {
             let reachedOlderYear = false;
             for (const x of data.models) {
                 // start_date_local_raw is the local start time stored as if it were UTC
-                const activityYear = new Date(x.start_date_local_raw * 1000).getUTCFullYear();
+                const date = x.start_date_local_raw * 1000;
+                const activityYear = new Date(date).getUTCFullYear();
                 if (Number.isNaN(activityYear)) {
                     throw new Error(`Unexpected activity date from Strava: ${x.id}`);
                 }
@@ -112,7 +113,7 @@ class FriendsScanner extends sauce.proxy.Eventing {
                 }
                 const group = sauce.friends.getSportGroup(x.sport_type);
                 if (activityYear === year && group) {
-                    activities.set(x.id, {id: x.id, name: x.name, group});
+                    activities.set(x.id, {id: x.id, name: x.name, date, group});
                 }
             }
             // Activities are listed newest first
