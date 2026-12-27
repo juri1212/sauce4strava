@@ -116,6 +116,10 @@ packages:
 	$(TOOLPATH)/package gecko
 	$(TOOLPATH)/package chromium
 
+# Our own release, see AGENTS.md
+friends-package: $(BUILD)
+	$(TOOLPATH)/package chromium_friends
+
 alpha-packages:
 	$(TOOLPATH)/package gecko_alpha
 	$(TOOLPATH)/package chromium_alpha
@@ -131,4 +135,4 @@ lint-watch:
 	$(TOOLPATH)/lintwatch
 
 
-.PHONY: lint test test-unit test-e2e shot browser sass clean realclean packages manifest build deps
+.PHONY: lint test test-unit test-e2e shot browser sass clean realclean packages friends-package manifest build deps

@@ -1,0 +1,17 @@
+{
+    "name": "Sauce for Strava™ [Friends fork]",
+    "short_name": "Sauce [Friends]",
+    "homepage_url": "https://github.com/juri1212/sauce4strava",
+    "version": "8.11.0.1",
+    "minimum_chrome_version": "120",
+    "permissions": [
+        "offscreen"
+    ],
+    "action": {
+        "default_title": "Sauce for Strava™ [Friends fork]"
+    },
+    "background": {
+        "service_worker": "src/bg/main.mjs",
+        "type": "module"
+    }
+}
