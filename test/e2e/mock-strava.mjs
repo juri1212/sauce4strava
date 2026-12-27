@@ -28,11 +28,12 @@ export const fixtures = {
     perPage: 5,
     activities: [  // Newest first, like Strava
         activity(9012, 'Ride', '2026-06-20', 'Coffee ride', [ada, ben]),
-        activity(9011, 'Walk', '2026-06-18', 'Dog walk', [ada]),  // Not a ride or run
+        activity(9011, 'Walk', '2026-06-18', 'Dog walk', [ada]),
         activity(9010, 'Run', '2026-06-14', 'Sunday long run', [ada, ada]),  // Listed twice
         activity(9009, 'GravelRide', '2026-05-30', 'Gravel loop', [ada, stranger]),
         activity(9008, 'TrailRun', '2026-05-10', 'Forest trail', [stranger]),
         activity(9007, 'Ride', '2026-04-12', 'Solo spin'),
+        activity(9013, 'Tennis', '2026-03-03', 'Tennis match', [ben]),
         activity(9006, 'VirtualRide', '2026-02-01', 'Trainer race', [cleo]),
         activity(9005, 'Run', '2026-01-01', 'New Year run', [ben, ada]),
         activity(9004, 'Run', '2025-12-31', 'Last run of the year', [ben]),

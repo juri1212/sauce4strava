@@ -42,12 +42,14 @@ test('can be cancelled', async () => {
     assert.equal(await page.locator('.results').count(), 0);
 });
 
-test('counts the rides and runs of the year with pauses', async () => {
+test('counts all activities of the year with pauses', async () => {
     await scan();
-    assert.deepEqual(await rows(), ['Ada Example|2|2|4', 'Ben Sample|1|1|2', 'Cleo <i>Test</i>|1|0|1']);
-    assert.match(await page.innerText('.summary'), /\b5\b.*\b7\b/);
+    assert.deepEqual(await rows(), ['Ada Example|2|2|1|0|5', 'Ben Sample|1|1|0|1|3', 'Cleo <i>Test</i>|1|0|0|0|1']);
+    assert.deepEqual((await page.locator('.results th').allInnerTexts()).slice(1),
+                     ['Rides', 'Runs', 'Walks & hikes', 'Other', 'Total']);
+    assert.match(await page.innerText('.summary'), /\b7\b.*\b9\b/);
     const {requests} = mock;
-    assert.equal(requests.length, 2 + 7);  // Stops at the page with the first activity of 2025
+    assert.equal(requests.length, 2 + 9);  // Stops at the page with the first activity of 2025
     assert.ok(requests.slice(1).every((x, i) => x.ts - requests[i].ts >= 150));
 });
 
@@ -57,13 +59,13 @@ test('shows the activities of a person without requests', async () => {
     assert.equal(await activities.count(), 0);
     await page.click('tr.person:has-text("Ada Example") .expander');
     assert.deepEqual(await activities.locator('a').allInnerTexts(),
-                     ['Coffee ride', 'Sunday long run', 'Gravel loop', 'New Year run']);
+                     ['Coffee ride', 'Dog walk', 'Sunday long run', 'Gravel loop', 'New Year run']);
     assert.equal(await activities.locator('a').first().getAttribute('href'), '/activities/9012');
     assert.match(await activities.last().innerText(), /\b1\b/);
     // Stays open when the page is rendered again
     await page.uncheck('input[name="following-only"]');
     await page.waitForSelector('.results tr:has-text("Stranger")');
-    assert.equal(await activities.count(), 4);
+    assert.equal(await activities.count(), 5);
     await page.check('input[name="following-only"]');
     await page.waitForSelector('.results tr:has-text("Stranger")', {state: 'detached'});
     await page.click('tr.person:has-text("Ada Example") .expander');
@@ -78,7 +80,8 @@ test('settings are kept and need no requests', async () => {
     await page.reload();
     await page.waitForSelector('.results');
     assert.deepEqual(await rows(), [
-        'Ada Example|2|2|4', 'Ben Sample|1|1|2', 'Stranger Danger|1|1|2', 'Cleo <i>Test</i>|1|0|1',
+        'Ada Example|2|2|1|0|5', 'Ben Sample|1|1|0|1|3', 'Stranger Danger|1|1|0|0|2',
+        'Cleo <i>Test</i>|1|0|0|0|1',
     ]);
     assert.equal(await page.isChecked('input[name="following-only"]'), false);
     assert.equal(mock.requests.length, 0);
