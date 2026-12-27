@@ -54,6 +54,25 @@ test('counts all activities of the year with pauses', async () => {
     assert.ok(requests.slice(1).every((x, i) => x.ts - requests[i].ts >= 150));
 });
 
+test('builds a bicycle and rides away with it', async () => {
+    await page.click('.btn.rescan');
+    const bicycle = page.locator('.sauce-bicycle');
+    const progress = async () => Number(await bicycle.getAttribute('aria-valuenow'));
+    await page.waitForSelector('.sauce-bicycle[aria-valuenow]:not([aria-valuenow="0"])');
+    const started = await progress();
+    assert.equal(await bicycle.getAttribute('aria-valuemax'), '9');
+    // Continues when a setting is changed
+    await page.uncheck('input[name="following-only"]');
+    await page.check('input[name="following-only"]');
+    assert.ok(started > 0 && await progress() >= started);
+    assert.match(await page.innerText('.checking'), /[1-9] \/ 9/);
+    await page.waitForSelector('.sauce-bicycle.finished');
+    assert.equal(await progress(), 9);
+    assert.ok(await page.isDisabled('.btn.cancel'));
+    await page.waitForSelector('.btn.scan');
+    assert.equal(await bicycle.count(), 0);
+});
+
 test('shows the activities of a person without requests', async () => {
     mock.requests.length = 0;
     const activities = page.locator('.results tr.activity:visible');
