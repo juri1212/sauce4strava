@@ -5,7 +5,7 @@
 #sauce-friends-view {
     @include buttons.uniform;
 
-    max-width: 50em;
+    max-width: 60em;
     margin: 0 auto;
     padding: 2em 1em;
 
@@ -59,6 +59,8 @@
 
     table {
         width: 100%;
+        min-width: calc(12em + var(--number-columns) * 6em);  // Keeps room for the names
+        table-layout: fixed;  // Else the columns move when activities are shown
         border-collapse: collapse;
     }
 
@@ -66,11 +68,24 @@
     td {
         padding: 0.4em 0.6em;
         text-align: left;
+        overflow-wrap: break-word;
         border-bottom: 1px solid color.shade(bg, 10%);
 
         &.number {
+            padding-left: 0;
             text-align: right;
             font-variant-numeric: tabular-nums;
+        }
+    }
+
+    th {
+        font-size: 0.8em;
+        vertical-align: bottom;
+
+        &.number {
+            box-sizing: border-box;
+            width: 7.5em;  // 6em of the table, fits the longest word of the translated headers
+            padding-right: 0.75em;  // Same as the cells below, which have larger text
         }
     }
 
@@ -153,6 +168,13 @@
             min-width: 4em;
             opacity: 0.75;
             white-space: nowrap;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .entry,
+        .entry small {
+            display: block;
         }
     }
 }
