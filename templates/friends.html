@@ -15,7 +15,8 @@
     <% if (scanning) { %>
         <button type="button" class="btn cancel">{{{/cancel}}}</button>
     <% } else if (scan) { %>
-        <button type="button" class="btn scan">{{{rescan}}}</button>
+        <button type="button" class="btn btn-primary scan">{{{update}}}</button>
+        <button type="button" class="btn rescan" title="{{{rescan_info}}}">{{{rescan}}}</button>
         <small>{{{updated}}}: {{humanDate(scan.ts)}}</small>
     <% } else { %>
         <button type="button" class="btn btn-primary scan">{{{scan}}}</button>

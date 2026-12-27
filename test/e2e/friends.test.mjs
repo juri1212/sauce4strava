@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {after, before, test} from 'node:test';
 import {launch} from './browser.mjs';
+import {fixtures} from './mock-strava.mjs';
 
 let sauce, page, mock;
 
@@ -18,9 +19,9 @@ function rows() {
         trs.map(tr => Array.from(tr.cells).map(x => x.innerText.trim()).join('|')));
 }
 
-async function scan() {
+async function scan(button='.btn.scan') {
     mock.requests.length = 0;
-    await page.click('.btn.scan');
+    await page.click(button);
     await page.waitForSelector('.btn.cancel');
     await page.waitForSelector('.btn.scan');
 }
@@ -84,6 +85,31 @@ test('settings are kept and need no requests', async () => {
     assert.equal(mock.requests.length, 0);
 });
 
+function lookups() {
+    return mock.requests.map(x => x.path.match(/activity\/([0-9]+)/)?.[1]).filter(x => x);
+}
+
+test('an update only looks up new activities, a full count all of them', async () => {
+    const original = fixtures.activities;
+    try {
+        const [first, ...others] = original;
+        fixtures.activities = [
+            {...first, id: 9100, name: 'New ride', athletes: [first.athletes[1]]},
+            first,
+            ...others.filter(x => x.id !== 9006),  // Deleted
+        ];
+        await scan();
+        assert.deepEqual(lookups(), ['9100']);
+        assert.deepEqual(await rows(), ['Ada Example|2|2|4', 'Ben Sample|2|1|3', 'Stranger Danger|1|1|2']);
+        await scan();
+        assert.deepEqual(lookups(), []);
+        await scan('.btn.rescan');
+        assert.equal(lookups().length, 7);
+    } finally {
+        fixtures.activities = original;
+    }
+});
+
 test('shows errors and counts another year', async () => {
     await page.fill('input[name="year"]', '2025');
     await page.press('input[name="year"]', 'Tab');
@@ -98,4 +124,23 @@ test('shows errors and counts another year', async () => {
     mock.override = null;
     await scan();
     assert.deepEqual(await rows(), ['Ada Example|1|0|1', 'Ben Sample|0|1|1']);
+});
+
+test('an update finds people who uploaded a recent activity late', async () => {
+    const original = fixtures.activities;
+    try {
+        const [ride] = original;
+        const recent = {...ride, id: 9200, start_date_local_raw: Math.floor(Date.now() / 1000), athletes: []};
+        fixtures.activities = [recent];
+        await page.goto(`https://www.strava.com/sauce/friends?year=${new Date().getFullYear()}`);
+        await page.waitForSelector('.btn.scan');
+        await scan();
+        assert.deepEqual(await rows(), []);
+        recent.athletes = ride.athletes;
+        await scan();
+        assert.deepEqual(lookups(), ['9200']);
+        assert.deepEqual(await rows(), ['Ada Example|1|0|1', 'Ben Sample|1|0|1']);
+    } finally {
+        fixtures.activities = original;
+    }
 });

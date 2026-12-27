@@ -65,5 +65,39 @@
             assertEqualArray(rows(all), ['3,Stranger,2,0,2', '1,Ann,1,0,1']);
             assertEqual(all.withFriends, 2);
         },
+        function test_friends_reuse_scan() {
+            const day = 86400 * 1000;
+            const ts = 100 * day;
+            const scan = {ts, activities: [
+                {id: 10, athletes: [ann], checked: ts},
+                {id: 11, athletes: [bob], checked: ts},
+                {id: 12, athletes: [bob]},  // From before each activity had its own time
+                {id: 13, athletes: [bob]},
+                {id: 14, athletes: [bob], checked: ts},  // Deleted on Strava
+            ]};
+            const activities = [
+                {id: 15, date: 50 * day},
+                {id: 10, date: ts - 2 * day},
+                {id: 11, date: ts - 3 * day},
+                {id: 12, date: ts - 4 * day},
+                {id: 13, date: ts - 1 * day},
+            ];
+            const pending = sauce.friends.reuseScan(activities, scan);
+            assertEqualArray(pending.map(x => x.id), [15, 10, 13]);
+            assertEqual(activities.length, 5);
+            assertEqual(activities[2].athletes[0].name, 'Bob');
+            assertEqual(activities[2].checked, ts);
+            assertEqual(activities[3].checked, ts);
+            assertEqual(sauce.friends.reuseScan(activities, undefined).length, 5);
+        },
+        function test_friends_sync_athletes() {
+            const activities = [
+                {id: 10, checked: 2, athletes: [{...stranger, name: 'New Name', following: true}]},
+                {id: 11, checked: 1, athletes: [stranger, ann]},
+            ];
+            sauce.friends.syncAthletes(activities);
+            assertEqualArray(activities[1].athletes.map(x => `${x.name}:${x.following}`),
+                             ['New Name:true', 'Ann:true']);
+        },
     ]);
 })();

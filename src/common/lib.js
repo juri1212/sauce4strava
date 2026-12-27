@@ -2844,9 +2844,54 @@ sauce.ns('friends', function() {
         };
     }
 
+    // Friends often upload late, so Strava can add people to an activity after it was checked.
+    const settleTime = 3 * 86400 * 1000;
+
+
+    /*
+     * Fill in who was there from an earlier scan, so only new and recent activities need a lookup.
+     *
+     * activities: [{id, date}], changed in place
+     * scan: {ts, activities: [{id, athletes, checked}]}
+     *
+     * Returns the activities that still need a lookup.
+     */
+    function reuseScan(activities, scan) {
+        const saved = new Map(scan ? scan.activities.map(x => [x.id, x]) : []);
+        return activities.filter(x => {
+            const known = saved.get(x.id);
+            if (!known) {
+                return true;
+            }
+            const checked = known.checked ?? scan.ts;  // Older scans only have one time for all
+            if (checked - x.date < settleTime) {
+                return true;
+            }
+            x.athletes = known.athletes;
+            x.checked = checked;
+            return false;
+        });
+    }
+
+
+    /* Use the latest known name and following state of each person on all activities */
+    function syncAthletes(activities) {
+        const latest = new Map();
+        for (const x of Array.from(activities).sort((a, b) => a.checked - b.checked)) {
+            for (const {id, name, following} of x.athletes) {
+                latest.set(id, {id, name, following});
+            }
+        }
+        for (const x of activities) {
+            x.athletes = x.athletes.map(a => latest.get(a.id));
+        }
+    }
+
     return {
         getSportGroup,
         countFriends,
+        reuseScan,
+        syncAthletes,
     };
 });
 
