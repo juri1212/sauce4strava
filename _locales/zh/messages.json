@@ -95,7 +95,7 @@
         "message": "与好友的活动"
     },
     "friends_intro": {
-        "message": "查看您与每个人一起骑行和跑步的次数。"
+        "message": "查看您与每个人一起活动的次数。"
     },
     "friends_year": {
         "message": "年份"
@@ -107,7 +107,7 @@
         "message": "重新统计"
     },
     "friends_not_scanned": {
-        "message": "该年份尚未统计。每次骑行和跑步都会在 Strava 上逐一查询，可能需要几分钟。"
+        "message": "该年份尚未统计。每项活动都会在 Strava 上逐一查询，可能需要几分钟。"
     },
     "friends_listing": {
         "message": "正在读取您的活动列表"
@@ -119,7 +119,7 @@
         "message": "上次统计"
     },
     "friends_summary": {
-        "message": "您的 $2 次骑行和跑步中有 $1 次有其他人参加。"
+        "message": "您的 $2 次活动中有 $1 次有其他人参加。"
     },
     "friends_following_only": {
         "message": "仅限我关注的人"
@@ -129,6 +129,18 @@
     },
     "friends_runs": {
         "message": "跑步"
+    },
+    "friends_walks": {
+        "message": "步行和徒步"
+    },
+    "friends_swims": {
+        "message": "游泳"
+    },
+    "friends_winter": {
+        "message": "冬季运动"
+    },
+    "friends_other": {
+        "message": "其他"
     },
     "friends_total": {
         "message": "总计"
