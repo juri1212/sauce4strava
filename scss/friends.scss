@@ -1,9 +1,11 @@
+@use 'bicycle';
 @use 'color';
 @use 'buttons';
 
 
 #sauce-friends-view {
     @include buttons.uniform;
+    @include bicycle.bicycle;
 
     max-width: 60em;
     margin: 0 auto;
@@ -17,8 +19,16 @@
         display: none;
     }
 
-    .controls,
     .scan-progress {
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+
+        .sauce-bicycle {
+            margin-bottom: 1em;
+        }
+    }
+
+    .controls {
         display: flex;
         flex-wrap: wrap;
         align-items: center;

@@ -13,6 +13,7 @@ sauce.ns('friendsPage', async ns => {
         sauce.proxy.connected,
     ]);
     const view = await import(sauce.getURL('/src/site/view.mjs'));
+    const {Bicycle} = await import(sauce.getURL('/src/site/bicycle.mjs'));
     const athleteId = Number(self.currentAthlete.id);
 
 
@@ -54,6 +55,13 @@ sauce.ns('friendsPage', async ns => {
             if (this.year === year) {
                 this.scan = scan;
             }
+        }
+
+        async render(...args) {
+            await super.render(...args);
+            // Other settings can be changed during a scan, that must not restart the bicycle
+            this.el.querySelector('.bicycle')?.replaceWith(this.bicycle.el);
+            this.updateProgress();
         }
 
         async renderAttrs() {
@@ -100,17 +108,20 @@ sauce.ns('friendsPage', async ns => {
             }
         }
 
-        showProgress({done, total}) {
+        showProgress(progress) {
             this.silentChecks = 0;
-            if (!this.scanning || total === undefined) {
+            if (this.scanning && progress.total !== undefined) {
+                this.progress = progress;
+                this.bicycle.setProgress(progress.done, progress.total);
+                this.updateProgress();
+            }
+        }
+
+        updateProgress() {
+            if (!this.progress || !this.el.querySelector('.scan-progress')) {
                 return;
             }
-            const progress = this.el.querySelector('progress');
-            if (!progress) {
-                return;
-            }
-            progress.max = total;
-            progress.value = done;
+            const {done, total} = this.progress;
             this.el.querySelector('.listing').classList.add('hidden');
             this.el.querySelector('.checking').classList.remove('hidden');
             this.el.querySelector('.checking .count').textContent = `${H.number(done)} / ${H.number(total)}`;
@@ -158,9 +169,15 @@ sauce.ns('friendsPage', async ns => {
             }
             this.scanning = true;
             this.error = null;
+            this.progress = null;
+            this.bicycle = new Bicycle();
             await this.render();
             try {
-                this.scan = (await this.runScan(options)) || this.scan;
+                const scan = await this.runScan(options);
+                if (scan) {
+                    this.scan = scan;
+                    await this.finishProgress();
+                }
             } catch(e) {
                 console.error('Friends scan error:', e);
                 this.error = e.message;
@@ -168,6 +185,16 @@ sauce.ns('friendsPage', async ns => {
                 this.scanning = false;
             }
             await this.render();
+        }
+
+        async finishProgress() {
+            if (!this.progress) {
+                return;  // Nothing had to be looked up
+            }
+            const {total} = this.progress;
+            this.showProgress({done: total, total});
+            this.el.querySelector('.btn.cancel').disabled = true;
+            await this.bicycle.rideAway();
         }
 
         async onCancelClick(ev) {

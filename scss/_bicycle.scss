@@ -1,0 +1,250 @@
+// See src/site/bicycle.mjs
+
+// Registered so that it can be animated, which draws the parts one after the other
+@property --bike-progress {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@keyframes bike-ride {
+    // The last parts are drawn before this
+    30% {
+        transform: none;
+    }
+    45% {
+        transform: translateX(-14px) rotate(0deg);
+    }
+    62% {
+        transform: translateX(60px) rotate(-20deg);  // Wheelie!
+    }
+    78% {
+        transform: translateX(420px) rotate(0deg);
+    }
+    100% {
+        transform: translateX(850px) rotate(0deg);
+    }
+}
+
+@keyframes bike-spin {
+    to {
+        transform: rotate(var(--turns));
+    }
+}
+
+@keyframes bike-wind {
+    50% {
+        opacity: 0;
+        transform: translateX(120px);
+    }
+    65% {
+        opacity: 0.6;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(900px);
+    }
+}
+
+@keyframes bike-waiting {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+@mixin bicycle {
+    .sauce-bicycle {
+        --bike-paint: #fc5200;
+        --bike-heat: #ffc21a;
+
+        width: 100%;
+        overflow-x: clip;  // The bike rides out of the page column, but a wheelie needs room above
+        transition: --bike-progress 900ms linear;
+
+        svg {
+            display: block;
+            width: 100%;
+            max-width: 26em;
+            margin: 0 auto;
+            overflow: visible;
+        }
+
+        .part {
+            // From 0 to the number of parts, plus some for the last ones to cool down
+            --step: calc(var(--bike-progress) * (var(--parts) + 4) - var(--part));
+            --built: clamp(0, var(--step), 1);
+            --hot: clamp(0%, (5 - var(--step)) * 25%, 100%);
+            --color: currentcolor;
+
+            fill: none;
+            stroke: color-mix(in srgb, var(--bike-heat) var(--hot), var(--color));
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 1.02 2;
+            stroke-dashoffset: calc(1.02 * (1 - var(--built)));
+            opacity: calc(var(--built) * 20);  // Round caps show even at length 0
+        }
+
+        .tube {
+            --color: var(--bike-paint);
+
+            stroke-width: 8;
+
+            &.stay {
+                stroke-width: 4.5;
+            }
+
+            &.head {
+                stroke-width: 10;
+            }
+        }
+
+        .fork {
+            --color: var(--bike-paint);
+
+            stroke-width: 6;
+        }
+
+        .metal,
+        .hub,
+        .ring,
+        .rim {
+            --color: #8d949c;
+        }
+
+        .spoke {
+            --color: #8d949c;
+
+            stroke-width: 1;
+        }
+
+        .rim {
+            stroke-width: 3;
+        }
+
+        .tire,
+        .grip {
+            stroke-width: 6;
+        }
+
+        .saddle {
+            stroke-width: 8;
+        }
+
+        .lever {
+            stroke-width: 3;
+        }
+
+        .chain {
+            stroke-width: 2;
+        }
+
+        .pedal {
+            stroke-width: 5;
+        }
+
+        .bottle {
+            --color: #2f9bd8;
+
+            stroke-width: 13;
+            stroke-linecap: butt;
+        }
+
+        .bottle-cap {
+            stroke-width: 6;
+        }
+
+        .blueprint {
+            --bike-progress: 1;
+
+            opacity: 0.12;
+        }
+
+        &.waiting .blueprint {
+            animation: bike-waiting 1.6s ease-in-out infinite;
+        }
+
+        .wind {
+            fill: none;
+            stroke: currentcolor;
+            stroke-width: 3;
+            stroke-linecap: round;
+            opacity: 0;
+        }
+
+        .road {
+            position: relative;
+            height: 3px;
+            border-radius: 2px;
+            background-color: color-mix(in srgb, currentcolor 15%, transparent);
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                background-color: var(--bike-paint);
+                transform: scaleX(var(--bike-progress));
+                transform-origin: left;
+            }
+        }
+
+        .rider,
+        .rearWheel,
+        .frontWheel,
+        .crank {
+            transform-box: view-box;
+        }
+
+        .rider,
+        .rearWheel {
+            transform-origin: 92px 150px;
+        }
+
+        .frontWheel {
+            transform-origin: 288px 150px;
+        }
+
+        .crank {
+            transform-origin: 172px 163px;
+        }
+
+        &.finished {
+            transition-duration: 500ms;
+
+            .blueprint {
+                opacity: 0;
+                transition: opacity 500ms;
+            }
+
+            .rider {
+                animation: bike-ride var(--bike-finale) ease-in-out forwards;
+            }
+
+            .rearWheel,
+            .frontWheel,
+            .crank {
+                --turns: 1300deg;  // Distance of the ride / circumference of the wheel
+
+                animation: bike-spin calc(var(--bike-finale) * 0.55) calc(var(--bike-finale) * 0.45) ease-in forwards;
+            }
+
+            .crank {
+                --turns: 500deg;
+            }
+
+            .wind {
+                animation: bike-wind var(--bike-finale) ease-in forwards;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+
+            &.waiting .blueprint {
+                animation: none;
+            }
+        }
+    }
+}
