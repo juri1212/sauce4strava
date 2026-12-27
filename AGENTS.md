@@ -19,10 +19,13 @@ Don't push, open PRs or send anything to `upstream` unless asked.
 
 ## Releasing the friends fork
 
-`make friends-package` builds the Chrome zip in `builds/` from `manifest_chromium_friends.json`. Its version is
-upstream's plus a fourth number (`8.11.0.1`): raise it for every release, and update the first three after merging
-upstream. Build from a clean checkout of the commit, tag it `friends-v<version>`, and attach the zip with
-`gh release create -R juri1212/sauce4strava`. Without `-R`, `gh` may pick upstream.
+1. Raise the version in `manifest_chromium_friends.json`: upstream's plus a fourth number (`8.11.0.2`). Update the
+   first three after merging upstream.
+2. Merge that to `master`, then tag the commit: `git tag friends-v<version> && git push origin friends-v<version>`.
+
+`.github/workflows/friends-release.yml` then tests, builds and publishes the Chrome zip. It stops if the tag and the
+manifest differ. The install steps in each release come from `.github/friends-release-notes.md`.
+`make friends-package` builds the same zip locally, in `builds/`.
 
 ## Seeing a change
 
