@@ -67,7 +67,6 @@ function renderPage(stylesheets) {
     <meta charset="utf-8"/>
     <title>Mock Strava</title>
     ${stylesheets.map(x => `<link rel="stylesheet" href="${x}"/>`).join('\n')}
-    <script src="/mock/libs.js"></script>
 </head>
 <body>
     <header id="global-header"><nav class="nav-bar container collapsable-nav">
@@ -89,6 +88,8 @@ function renderPage(stylesheets) {
         </div>
     </nav></header>
     <div class="error4xx error-page" id="error404"><h1>Mock 404</h1></div>
+    <footer id="global-footer">Mock footer</footer>
+    <script src="/mock/libs.js"></script>
     <script>
         class Formatter { shortUnitKey() { return 'x'; } }
         self.Strava = {I18n: new Proxy({FormatterTranslations: {}, UnitSystemSource: {}}, {
@@ -140,14 +141,16 @@ export async function startMockStrava({stravaCSS=false}={}) {
     const mock = {
         requests: [],  // {ts, path} of every JSON endpoint request
         missing: null,  // Activity ID to answer with 404
+        libsReady: null,  // Promise to wait for before the libraries are sent, like on a slow connection
         override: null,  // Set to {status, body} to answer all JSON endpoints with it
     };
-    const server = https.createServer(createCert(), (req, resp) => {
+    const server = https.createServer(createCert(), async (req, resp) => {
         const send = (status, type, body) => resp.writeHead(status, {'content-type': type}).end(body);
         const url = new URL(req.url, 'https://www.strava.com');
         if (req.headers.host !== 'www.strava.com') {
             return send(404, 'text/plain', '');
         } else if (url.pathname === '/mock/libs.js') {
+            await mock.libsReady;
             return send(200, 'text/javascript', pageLibs);
         }
         for (const [pattern, handler] of routes) {

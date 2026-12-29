@@ -32,6 +32,36 @@ test('is linked in the menu and reads nothing until asked', async () => {
     assert.equal(mock.requests.length, 0);
 });
 
+test('shows a spinner until the page is rendered', async () => {
+    const spinner = selector => page.waitForFunction(selector => {
+        const el = document.querySelector(selector);
+        return el?.checkVisibility() && el.clientHeight > 200 && !el.innerText.trim() &&
+            getComputedStyle(el, '::before').animationName === 'sauce-page-loading';
+    }, selector);
+    const libs = Promise.withResolvers();
+    mock.libsReady = libs.promise;
+    try {
+        await page.reload({waitUntil: 'commit'});
+        await spinner('#error404');
+        assert.ok(await page.isVisible('#global-footer'));
+        // Then the page waits for its own template and data
+        await page.waitForFunction(() => self.sauce?.template?.getTemplate);
+        await page.evaluate(() => {
+            const {getTemplate} = sauce.template;
+            const ready = new Promise(resolve => self.continueLoading = resolve);
+            sauce.template.getTemplate = (...args) => ready.then(() => getTemplate(...args));
+        });
+        libs.resolve();
+        await spinner('#sauce-friends-view');
+        await page.evaluate(() => self.continueLoading());
+        await page.waitForSelector('.btn.scan');
+        assert.equal(await page.$eval('#sauce-friends-view', el => getComputedStyle(el, '::before').content), 'none');
+    } finally {
+        libs.resolve();
+        mock.libsReady = null;
+    }
+});
+
 test('can be cancelled', async () => {
     await page.click('.btn.scan');
     await page.waitForFunction(() =>
