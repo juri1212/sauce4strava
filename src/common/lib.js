@@ -2859,22 +2859,22 @@ sauce.ns('friends', function() {
 
 
     /*
-     * Fill in who was there from an earlier scan, so only new and recent activities need a lookup.
+     * Fill in who was there from earlier scans, so only new and recent activities need a lookup.
      *
      * activities: [{id, date}], changed in place
-     * scan: {activities: [{id, athletes, checked}]}
+     * known: [{id, athletes, checked}], later entries win
      *
      * Returns the activities that still need a lookup.
      */
-    function reuseScan(activities, scan) {
-        const saved = new Map(scan ? scan.activities.map(x => [x.id, x]) : []);
+    function reuseScan(activities, known) {
+        const saved = new Map(known.map(x => [x.id, x]));
         return activities.filter(x => {
-            const known = saved.get(x.id);
-            if (!known || known.checked - x.date < settleTime) {
+            const last = saved.get(x.id);
+            if (!last || last.checked - x.date < settleTime) {
                 return true;
             }
-            x.athletes = known.athletes;
-            x.checked = known.checked;
+            x.athletes = last.athletes;
+            x.checked = last.checked;
             return false;
         });
     }

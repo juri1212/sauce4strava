@@ -42,17 +42,23 @@ class FriendsScanner extends sauce.proxy.Eventing {
 
     /*
      * Only looks up activities that are new or recent since the last scan, unless full is set.
-     * Resolves to undefined if cancelled.
+     * Resolves to undefined if cancelled.  An unfinished scan is saved apart, for the next one to resume.
      */
     async scan(year, {full=false}={}) {
         this._cancelEvent.clear();
         this._progress = {};
+        const key = scanKey(this.athleteId, year);
+        const partialKey = `${key}-partial`;
+        let activities = [];
         // Throttle backoffs are long enough for the browser to suspend an otherwise idle worker.
         const heartbeat = setInterval(() => this._emitProgress(), heartbeatInterval);
         try {
-            const activities = await this._getActivities(year);
-            const lastScan = full ? undefined : await getScan(this.athleteId, year);
-            const pending = sauce.friends.reuseScan(activities, lastScan);
+            activities = await this._getActivities(year);
+            const known = full ? [] : [
+                ...((await scanCache.get(key))?.activities || []),
+                ...(await scanCache.get(partialKey) || []),
+            ];
+            const pending = sauce.friends.reuseScan(activities, known);
             for (const [i, x] of pending.entries()) {
                 this._emitProgress({done: i, total: pending.length});
                 x.athletes = await this._getGroupAthletes(x.id);
@@ -60,9 +66,14 @@ class FriendsScanner extends sauce.proxy.Eventing {
             }
             sauce.friends.syncAthletes(activities);
             const scan = {ts: Date.now(), activities};
-            await scanCache.set(scanKey(this.athleteId, year), scan);
+            await scanCache.set(key, scan);
+            await scanCache.delete(partialKey);
             return scan;
         } catch(e) {
+            const checked = activities.filter(x => x.checked);
+            if (checked.length) {
+                await scanCache.set(partialKey, checked);
+            }
             if (!this._cancelEvent.isSet()) {
                 throw e;
             }
@@ -83,10 +94,7 @@ class FriendsScanner extends sauce.proxy.Eventing {
     }
 
     async _fetchJSON(urn) {
-        if (this._hasFetched) {
-            await Promise.race([sauce.sleep(requestPause), this._cancelEvent.wait()]);
-        }
-        this._hasFetched = true;
+        await Promise.race([sauce.sleep(requestPause), this._cancelEvent.wait()]);
         if (this._cancelEvent.isSet()) {
             throw new net.CancelledError();
         }
@@ -130,7 +138,15 @@ class FriendsScanner extends sauce.proxy.Eventing {
     }
 
     async _getGroupAthletes(activityId) {
-        const data = await this._fetchJSON(`/feed/activity/${activityId}/group_athletes`);
+        let data;
+        try {
+            data = await this._fetchJSON(`/feed/activity/${activityId}/group_athletes`);
+        } catch(e) {
+            if (e.resp?.status === 404) {
+                return [];  // One missing activity must not block the whole year
+            }
+            throw e;
+        }
         return (data.athletes || []).map(x => ({
             id: Number(x.id),
             name: x.name,

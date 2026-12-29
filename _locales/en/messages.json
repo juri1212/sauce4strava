@@ -32,7 +32,7 @@
     "friends_scan": {"message": "Count activities"},
     "friends_update": {"message": "Update"},
     "friends_rescan": {"message": "Count everything again"},
-    "friends_rescan_info": {"message": "Looks up every activity of the year again. Finds people who uploaded more than 3 days late, but can take a few minutes."},
+    "friends_rescan_info": {"message": "Looks up every activity of the year again. Finds people who uploaded more than 3 days late and updates who you follow, but can take a few minutes."},
     "friends_not_scanned": {"message": "This year has not been counted yet. Every activity is looked up on Strava one by one, so it can take a few minutes."},
     "friends_listing": {"message": "Reading your activity list"},
     "friends_checking": {"message": "Checking who was there"},

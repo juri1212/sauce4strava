@@ -89,13 +89,13 @@
         function test_friends_reuse_scan() {
             const day = 86400 * 1000;
             const ts = 100 * day;
-            const scan = {activities: [
+            const known = [
                 {id: 10, athletes: [ann], checked: ts},
                 {id: 11, athletes: [bob], checked: ts},
                 {id: 12, athletes: [bob], checked: ts},
                 {id: 13, athletes: [bob], checked: ts},
                 {id: 14, athletes: [bob], checked: ts},  // Deleted on Strava
-            ]};
+            ];
             const activities = [
                 {id: 15, date: 50 * day},
                 {id: 10, date: ts - 2 * day},
@@ -103,13 +103,13 @@
                 {id: 12, date: ts - 4 * day},
                 {id: 13, date: ts - 1 * day},
             ];
-            const pending = sauce.friends.reuseScan(activities, scan);
+            const pending = sauce.friends.reuseScan(activities, known);
             assertEqualArray(pending.map(x => x.id), [15, 10, 13]);
             assertEqual(activities.length, 5);
             assertEqual(activities[2].athletes[0].name, 'Bob');
             assertEqual(activities[2].checked, ts);
             assertEqual(activities[3].checked, ts);
-            assertEqual(sauce.friends.reuseScan(activities, undefined).length, 5);
+            assertEqual(sauce.friends.reuseScan(activities, []).length, 5);
         },
         function test_friends_sync_athletes() {
             const activities = [
