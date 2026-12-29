@@ -1,4 +1,4 @@
-An unofficial fork of [Sauce for Strava™](https://github.com/SauceLLC/sauce4strava) that adds one page: **Activities with Friends**. It counts how often you rode and ran with each person in a year, and shows which activities they were.
+An unofficial fork of [Sauce for Strava™](https://github.com/SauceLLC/sauce4strava) that adds one page: **Activities with Friends**. It counts how many activities of any type you did with each person in a year, and shows which activities they were.
 
 This build isn't made or supported by Sauce, LLC. Please report problems to me, not to them.
 
