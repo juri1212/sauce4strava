@@ -2794,6 +2794,114 @@ sauce.ns('model', function() {
 });
 
 
+sauce.ns('friends', function() {
+    'use strict';
+
+    // Not the same as model.getActivityBaseType, which treats walks as runs and e-bike rides as workouts.
+    // Every other sport type, including ones Strava adds later, is in the group 'other'.
+    const sportGroups = {
+        rides: ['Ride', 'GravelRide', 'MountainBikeRide', 'EBikeRide', 'EMountainBikeRide', 'VirtualRide',
+            'Handcycle', 'Velomobile'],
+        runs: ['Run', 'TrailRun', 'VirtualRun'],
+        walks: ['Walk', 'Hike'],
+        swims: ['Swim'],
+        winter: ['AlpineSki', 'BackcountrySki', 'NordicSki', 'Snowboard', 'Snowshoe', 'IceSkate'],
+    };
+    const groupOrder = [...Object.keys(sportGroups), 'other'];
+
+
+    function getSportGroup(sportType) {
+        return Object.keys(sportGroups).find(x => sportGroups[x].includes(sportType)) || 'other';
+    }
+
+
+    /*
+     * Find how often and on which of a set of activities each person was.
+     *
+     * activities: [{id, sportType, athletes: [{id, name, following}]}]
+     *
+     * The returned groups are only those that at least one of the people has activities in.
+     */
+    function countFriends(activities, {followingOnly=true, selfId}={}) {
+        const filtered = activities.map(x => ({
+            ...x,
+            group: getSportGroup(x.sportType),
+            athletes: x.athletes.filter(a => a.id !== selfId && (a.following || !followingOnly))
+        }));
+        const people = new Map();
+        let withFriends = 0;
+        for (const {athletes, ...activity} of filtered) {
+            // Strava can list the same person more than once on an activity.
+            const present = new Map(athletes.map(x => [x.id, x.name]));
+            if (present.size) {
+                withFriends++;
+            }
+            for (const [id, name] of present) {
+                if (!people.has(id)) {
+                    people.set(id, {id, name, counts: {}, total: 0, activities: []});
+                }
+                const person = people.get(id);
+                person.counts[activity.group] = (person.counts[activity.group] || 0) + 1;
+                person.total++;
+                person.activities.push(activity);
+            }
+        }
+        return {
+            withFriends,
+            groups: groupOrder.filter(x => filtered.some(a => a.group === x && a.athletes.length)),
+            people: Array.from(people.values())
+                .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
+        };
+    }
+
+    // Friends often upload late, so Strava can add people to an activity after it was checked.
+    const settleTime = 3 * 86400 * 1000;
+
+
+    /*
+     * Fill in who was there from an earlier scan, so only new and recent activities need a lookup.
+     *
+     * activities: [{id, date}], changed in place
+     * scan: {activities: [{id, athletes, checked}]}
+     *
+     * Returns the activities that still need a lookup.
+     */
+    function reuseScan(activities, scan) {
+        const saved = new Map(scan ? scan.activities.map(x => [x.id, x]) : []);
+        return activities.filter(x => {
+            const known = saved.get(x.id);
+            if (!known || known.checked - x.date < settleTime) {
+                return true;
+            }
+            x.athletes = known.athletes;
+            x.checked = known.checked;
+            return false;
+        });
+    }
+
+
+    /* Use the latest known name and following state of each person on all activities */
+    function syncAthletes(activities) {
+        const latest = new Map();
+        for (const x of Array.from(activities).sort((a, b) => a.checked - b.checked)) {
+            for (const {id, name, following} of x.athletes) {
+                latest.set(id, {id, name, following});
+            }
+        }
+        for (const x of activities) {
+            x.athletes = x.athletes.map(a => latest.get(a.id));
+        }
+    }
+
+    return {
+        getSportGroup,
+        countFriends,
+        reuseScan,
+        syncAthletes,
+    };
+});
+
+
 sauce.ns('peaks', function() {
     'use strict';
 

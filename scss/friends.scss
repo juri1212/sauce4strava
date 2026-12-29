@@ -1,0 +1,180 @@
+@use 'color';
+@use 'buttons';
+
+
+#sauce-friends-view {
+    @include buttons.uniform;
+
+    max-width: 60em;
+    margin: 0 auto;
+    padding: 2em 1em;
+
+    section {
+        margin: 1.5em 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .controls,
+    .scan-progress {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5em 1em;
+    }
+
+    label {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        margin: 0;
+    }
+
+    input {
+        margin: 0;
+
+        &:not([type="checkbox"]) {
+            height: auto;
+            padding: 0.3em 0.5em;
+            border: 1px solid color.shade(bg, 20%);
+            border-radius: 0.28em;
+            background-color: color.get(bg);
+            color: color.get(fg);
+        }
+
+        &[type="number"] {
+            width: 6em;
+        }
+    }
+
+    .error {
+        color: var(--sauce-negative);
+    }
+
+    .results {
+        overflow-x: auto;  // One column per kind of sport can be too wide for phones
+    }
+
+    table {
+        width: 100%;
+        min-width: calc(12em + var(--number-columns) * 6em);  // Keeps room for the names
+        table-layout: fixed;  // Else the columns move when activities are shown
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 0.4em 0.6em;
+        text-align: left;
+        overflow-wrap: break-word;
+        border-bottom: 1px solid color.shade(bg, 10%);
+
+        &.number {
+            padding-left: 0;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    th {
+        font-size: 0.8em;
+        vertical-align: bottom;
+
+        &.number {
+            box-sizing: border-box;
+            width: 7.5em;  // 6em of the table, fits the longest word of the translated headers
+            padding-right: 0.75em;  // Same as the cells below, which have larger text
+        }
+    }
+
+    .person {
+        cursor: pointer;
+    }
+
+    .person .name {
+        font-weight: 600;
+    }
+
+    .person:hover,
+    .expanded .person {
+        background-color: color.shade(bg, 5%);
+    }
+
+    .expander {
+        width: 1.5em;
+        height: 1.5em;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+
+        &::before {
+            content: '';
+            display: inline-block;
+            width: 0.4em;
+            height: 0.4em;
+            border: solid currentcolor;
+            border-width: 0.15em 0.15em 0 0;
+            transform: rotate(45deg);
+            transition: transform 150ms;
+        }
+    }
+
+    .expanded .expander::before {
+        transform: rotate(135deg);
+    }
+
+    tbody:not(.expanded) .activity {
+        display: none;
+    }
+
+    // Subordinate to the person above: indented along a line, smaller and without row borders
+    .activity {
+        font-size: 0.9em;
+
+        td {
+            padding-top: 0;
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+
+        &:last-child td {
+            border-bottom: 1px solid color.shade(bg, 10%);
+        }
+
+        &:hover {
+            background-color: color.shade(bg, 3%);
+        }
+
+        a:not(:hover) {
+            color: inherit;
+        }
+    }
+
+    .entry {
+        display: flex;
+        align-items: baseline;
+        gap: 0.8em;
+        margin-left: 0.8em;
+        padding: 0.35em 0 0.35em 1.6em;
+        border-left: 2px solid color.shade(bg, 20%);
+        overflow-wrap: anywhere;
+
+        small {
+            flex: none;
+            min-width: 4em;
+            opacity: 0.75;
+            white-space: nowrap;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .entry,
+        .entry small {
+            display: block;
+        }
+    }
+}
