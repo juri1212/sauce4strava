@@ -34,7 +34,8 @@ test('is linked in the menu and reads nothing until asked', async () => {
 
 test('can be cancelled', async () => {
     await page.click('.btn.scan');
-    await page.waitForSelector('.checking:not(.hidden)');
+    await page.waitForFunction(() =>
+        document.querySelector('.sauce-bicycle')?.getAttribute('aria-valuenow') >= 2);
     await page.click('.btn.cancel');
     await page.waitForSelector('.btn.scan');
     const count = mock.requests.length;
@@ -43,8 +44,34 @@ test('can be cancelled', async () => {
     assert.equal(await page.locator('.results').count(), 0);
 });
 
-test('counts all activities of the year with pauses', async () => {
+test('a cancelled count is resumed', async () => {
+    const before = lookups().length;
     await scan();
+    assert.ok(before >= 2);
+    assert.ok(before + lookups().length <= 9 + 1);  // Only the one that was cancelled is repeated
+});
+
+test('keyboard focus stays when the page is rendered', async () => {
+    await page.press('input[name="year"]', 'ArrowDown');
+    await page.waitForSelector('.results', {state: 'detached'});
+    await page.waitForFunction(() => document.activeElement.name === 'year');
+    await page.keyboard.press('ArrowUp');
+    await page.waitForSelector('.results');
+});
+
+test('an activity missing on Strava does not stop the count', async () => {
+    mock.missing = 9005;
+    try {
+        await scan('.btn.rescan');
+    } finally {
+        mock.missing = null;
+    }
+    assert.equal(await page.locator('section.error').count(), 0);
+    assert.match(await page.innerText('.summary'), /\b9\b/);
+});
+
+test('counts all activities of the year with pauses', async () => {
+    await scan('.btn.rescan');
     assert.deepEqual(await rows(), ['Ada Example|2|2|1|0|5', 'Ben Sample|1|1|0|1|3', 'Cleo <i>Test</i>|1|0|0|0|1']);
     assert.deepEqual((await page.locator('.results th').allInnerTexts()).slice(1),
                      ['Rides', 'Runs', 'Walks & hikes', 'Other', 'Total']);

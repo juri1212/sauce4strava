@@ -58,7 +58,11 @@ sauce.ns('friendsPage', async ns => {
         }
 
         async render(...args) {
+            const focused = this.el.contains(document.activeElement) && document.activeElement.name;
             await super.render(...args);
+            if (focused) {
+                this.el.querySelector(`input[name="${focused}"]`).focus();
+            }
             // Other settings can be changed during a scan, that must not restart the bicycle
             this.el.querySelector('.bicycle')?.replaceWith(this.bicycle.el);
             this.updateProgress();
@@ -83,8 +87,6 @@ sauce.ns('friendsPage', async ns => {
                 expanded: this.expanded,
                 summary: await L.getMessage('friends_summary',
                                             [H.number(withFriends), H.number(activities.length)]),
-                humanNumber: H.number,
-                humanDate: x => H.datetime(x),
                 // Local start times are stored as if they were UTC
                 humanDay: x => H.date(x, {style: 'monthDay', timeZone: 'UTC'}),
             };
