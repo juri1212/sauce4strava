@@ -3,6 +3,29 @@
 Fork (`origin`, juri1212) of the browser extension SauceLLC/sauce4strava (`upstream`).
 Don't push, open PRs or send anything to `upstream` unless asked.
 
+## Where changes go
+
+1. Every change lands in `master` (our main branch), through a PR on `origin`.
+2. A change to the friends feature also goes to the branch `friends-counts`, in the same task. That branch is our
+   planned contribution to upstream, so it has to be ready for the maintainer's review at any time.
+
+Rules for `friends-counts`:
+
+- It is based on `upstream/master` and holds only what the feature needs. Never merge `master` into it: port the
+  change with `git cherry-pick -n` and drop what doesn't belong.
+- Leave out everything only our fork has: release files, `AGENTS.md`, `CLAUDE.md`, `test/e2e/`, changes to `Makefile`,
+  `package.json` and `README.md`, the bicycle animation (it has a plain `<progress>` instead), and support for data
+  saved by older versions of the fork.
+- Only add English messages. The maintainer creates the other languages with `make translate`.
+- Keep the diff small and in upstream's style. Fix real problems, leave out extras and rare cases. Read the whole
+  `git diff upstream/master...friends-counts` before pushing, not only your change.
+- Test the branch itself, not just `master`: it has no end-to-end tests, so copy it to a temporary folder, add
+  `test/e2e/`, `Makefile` and `package.json` from `master`, and run `make test` and `make lint` there. The bicycle
+  test doesn't apply.
+- Push it to `origin` only. Ask before force-pushing.
+
+If a friends change is not useful for upstream, leave it out of `friends-counts` and say so in the PR.
+
 ## Commands
 
 | Command | What it does |
