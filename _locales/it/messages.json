@@ -92,7 +92,7 @@
         "message": "Riconta tutto"
     },
     "friends_rescan_info": {
-        "message": "Controlla di nuovo tutte le attività dell'anno. Trova chi ha caricato con più di 3 giorni di ritardo, ma può richiedere alcuni minuti."
+        "message": "Controlla di nuovo tutte le attività dell'anno. Trova chi ha caricato con più di 3 giorni di ritardo e aggiorna chi segui, ma può richiedere alcuni minuti."
     },
     "friends_not_scanned": {
         "message": "Quest'anno non è ancora stato conteggiato. Ogni attività viene verificata su Strava una alla volta, quindi può richiedere alcuni minuti."

@@ -92,7 +92,7 @@
         "message": "Alles neu zählen"
     },
     "friends_rescan_info": {
-        "message": "Prüft alle Aktivitäten des Jahres noch einmal. Findet auch Personen, die mehr als 3 Tage zu spät hochgeladen haben, kann aber einige Minuten dauern."
+        "message": "Prüft alle Aktivitäten des Jahres noch einmal. Findet auch Personen, die mehr als 3 Tage zu spät hochgeladen haben, und aktualisiert, wem du folgst, kann aber einige Minuten dauern."
     },
     "friends_not_scanned": {
         "message": "Dieses Jahr wurde noch nicht gezählt. Jede Aktivität wird einzeln bei Strava abgefragt, das kann ein paar Minuten dauern."

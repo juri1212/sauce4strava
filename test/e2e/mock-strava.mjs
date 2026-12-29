@@ -139,6 +139,7 @@ export async function startMockStrava({stravaCSS=false}={}) {
     }
     const mock = {
         requests: [],  // {ts, path} of every JSON endpoint request
+        missing: null,  // Activity ID to answer with 404
         override: null,  // Set to {status, body} to answer all JSON endpoints with it
     };
     const server = https.createServer(createCert(), (req, resp) => {
@@ -153,6 +154,9 @@ export async function startMockStrava({stravaCSS=false}={}) {
             const match = url.pathname.match(pattern);
             if (match) {
                 mock.requests.push({ts: Date.now(), path: req.url});
+                if (mock.missing && url.pathname.includes(`/activity/${mock.missing}/`)) {
+                    return send(404, 'text/html', '');
+                }
                 return mock.override ?
                     send(mock.override.status, 'text/html', mock.override.body || '') :
                     send(200, 'application/json', JSON.stringify(handler(match, url)));

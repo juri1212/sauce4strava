@@ -93,7 +93,7 @@
         "message": "Tout recompter"
     },
     "friends_rescan_info": {
-        "message": "Vérifie à nouveau toutes les activités de l'année. Trouve les personnes ayant publié avec plus de 3 jours de retard, mais peut prendre quelques minutes."
+        "message": "Vérifie à nouveau toutes les activités de l'année. Trouve les personnes ayant publié avec plus de 3 jours de retard et met à jour les personnes que vous suivez, mais peut prendre quelques minutes."
     },
     "friends_not_scanned": {
         "message": "Cette année n'a pas encore été comptée. Chaque activité est vérifiée une par une sur Strava, cela peut prendre quelques minutes."
